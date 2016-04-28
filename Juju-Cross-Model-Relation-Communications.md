@@ -1,16 +1,18 @@
-# Charm Store Resources
+# Charm Store
 
-## Services
+## REST Resources
+
+### Services
 
 	/services
 	/services/:service
 	/services/u/:user/:service
 
-## Service ACL
+### Service ACL
 
 	/services/:service/perm/:perm
 
-# Services API
+## Services API
 
 ### Media Types
 
@@ -57,30 +59,30 @@ Name | Description
 -----|------------
 acls | The ACL resource for a given service offer.
 
-## Publish Service Offer
+### Publish Service Offer
     [POST] /services
 
 This API is used to publish a service offer to the charm store.
 
-### Parameters
+#### Parameters
 
 Name | Type | Description
 -----|------|--------------
 None||
 
-### Headers
+#### Headers
 
 Name | Type | Description
 -----|------|--------------
 `Authorization`|`string` | OAuth2 token.
 
-### Input (request JSON body)
+#### Input (request JSON body)
 
 Name | Type | Description
 -----|------|--------------
 ` `|`juju.serviceoffer` | The service offer metadata.
 
-#### Example
+##### Example
 ```json
 {
     "user": "ibm"
@@ -102,39 +104,39 @@ Name | Type | Description
 }
 ```
 
-### Response
+#### Response
 
     Status: 201 Created
 	Location: {service_offer_url}
 	Link: {service_acls_url}; rel="acls"
 
-## Update Service Offer
+### Update Service Offer
     [PUT] /services/:service
     [PUT] /services/u/:user/:service    
 
 This API is used to update a service offer in the charm store.
 For simplicity, we will replace the offering in its entirety.
 
-### Parameters
+#### Parameters
 
 Name | Type | Description
 -----|------|--------------
 service|string|The name of the service to replace.
 user|string|The user who owns the service to replace.
 
-### Headers
+#### Headers
 
 Name | Type | Description
 -----|------|--------------
 `Authorization`|`string` | OAuth2 token.
 
-### Input (request JSON body)
+#### Input (request JSON body)
 
 Name | Type | Description
 -----|------|--------------
 ` `|`juju.serviceoffer` | The service offer metadata.
 
-#### Example
+##### Example
 ```json
 {
     "user": "ibm"
@@ -156,12 +158,12 @@ Name | Type | Description
 }
 ```
 
-### Response
+#### Response
 
     Status: 200 OK
 	Link: {service_acls_url}; rel="acls"
 
-## Query Service Offers
+### Query Service Offers
 Query a particular service:
 
     [GET] /services/:service
@@ -174,7 +176,7 @@ Query services based on criteria:
 
 This API is used to find the service offer metadata for selected service(s).
 
-### Parameters
+#### Parameters
 
 Name | Type | Description
 -----|------|--------------
@@ -184,20 +186,20 @@ display_name|string|The display name of a service.
 endpoint_name|string|The name of an endpoint.
 endpoint_interface|string|The interface of an endpoint.
 
-### Headers
+#### Headers
 
 Name | Type | Description
 -----|------|--------------
 `Authorization`|`string` | OAuth2 token.
 `Accepts`|string| Supports: application/vnd+juju.serviceoffer+json
 
-### Input (request JSON body)
+#### Input (request JSON body)
 
 Name | Type | Description
 -----|------|--------------
 ||
 
-### Response
+#### Response
 
     Status: 200 OK
 
@@ -228,7 +230,7 @@ Example
 ```
 
 
-## Set Service Offer ACL
+### Set Service Offer ACL
 
     [PUT] /services/:service/perm/:perm
     [PUT] /services/u/:user/:service/perm/:perm    
@@ -238,26 +240,26 @@ For simplicity, we will replace the acl value in its entirety.
 
 > The actual URL should come from querying the service metadata for the service we want to update.
 
-### Parameters
+#### Parameters
 
 Name | Type | Description
 -----|------|--------------
 service|string|The name of the service to replace.
 user|string|The user who owns the service to replace.
 
-### Headers
+#### Headers
 
 Name | Type | Description
 -----|------|--------------
 `Authorization`|`string` | OAuth2 token.
 
-### Input (request JSON body)
+#### Input (request JSON body)
 
 Name | Type | Description
 -----|------|--------------
 ` `|`juju.serviceofferacl` | The service offer acl values.
 
-#### Example
+##### Example
 ```json
 {
     "read": ["public", "ibm"]
@@ -265,27 +267,29 @@ Name | Type | Description
 }
 ```
 
-### Response
+#### Response
 
     Status: 200 OK
 
 
-# Juju Resources
+# Juju 
 
-## Services
+## REST Resources
+
+### Services
 
 	/services
 	/services/:service
 
-## Relations
+### Relations
 
 	/services/:service/relations
 	/services/:service/relation/:relation
 
 
-# Services API
+## Services API
 
-### Media Types
+#### Media Types
 
 Value | Description 
 -----|------------
@@ -293,7 +297,7 @@ application/vnd+juju.relationsettings+json; version=1 | Settings for all units o
 application/vnd+juju.endpointrequest+json; version=1 | Endpoint metadata describing the consumer endpoints and desired matching vendor endpoint names.
 
 
-#### Type Definitions
+##### Type Definitions
 
 juju.relationsettings version=1
 ```json
@@ -313,7 +317,7 @@ juju.endpointrequest version=1
 }
 ```
 
-### Links
+#### Links
 
 Name | Description 
 -----|------------
@@ -321,37 +325,37 @@ relation_settings | The settings for all units on the local side of the relation
 remote_relation_settings | The settings for all units on the remote side of the relation.
 remote_relation_settings_poll | Accepts a GET to return when settings different to those at the time the link was created are available.
 
-## Add Relation
+### Add Relation
     [POST] /services/:service
 
-### Parameters
+#### Parameters
 
 Name | Type | Description
 -----|------|--------------
 `service`|`string` | The name of the service offering.
 
-### Headers
+#### Headers
 
 Name | Type | Description
 -----|------|--------------
 `Authorization`|`string` | OAuth2 token.
 `Accept`|`string`| .
 
-### Input (request JSON body)
+#### Input (request JSON body)
 
 Name | Type | Description
 -----|------|--------------
 `consumer_endpoints`|`endpoint list` | The endpoints for the consuming service.
 `vendor_endpoints` | string list | The endpoint names to which we wish to join the consumer endpoints.
 
-#### Endpoint Type
+##### Endpoint Type
 Name | Type | Description
 -----|------|--------------
 name | string | the name of the endpoint
 interface | string | the interface of the endpoint
 role | string | the role of the endpoint (provides, requires)
 
-#### Example
+##### Example
 ```json
 {
   "consumer_endpoints": [
@@ -365,14 +369,14 @@ role | string | the role of the endpoint (provides, requires)
 }
 ```
 
-### Response
+#### Response
 
     Status: 201 Created
 	Location: {service_relation_url}
 	Link: {remote_relation_settings_url}; rel="settings",
     Link: {remote_relation_settings_longpoll_url}; rel="settings_poll" 
     
-#### Example
+##### Example
 ```json
 {
   "unit_settings" : {
@@ -390,35 +394,35 @@ Only active units are included in the response. Any departed units are not inclu
 	Status: 403 Forbidden
 	Status: TODO ... complete
 
-## Read Relation Settings
+### Read Relation Settings
     [GET] {remote_relation_settings_url}
     [GET] {remote_relation_settings_longpoll_url}
 
 The longpoll URL blocks until new settings are available, different to those at the time the link was created.
 
-### Parameters
+#### Parameters
 
 Name | Type | Description
 -----|------|--------------
 None| |
 
-### Headers
+#### Headers
 
 Name | Type | Description
 -----|------|--------------
 `Authorization`|`string` | OAuth2 token.
 `Accept`|`string`| Supports: application/vnd+juju.relationsettings+json
 
-### Input (request JSON body)
+#### Input (request JSON body)
 
 Name | Type | Description
 -----|------|--------------
 None | |
 
-### Response
+#### Response
 
     Status: 200 Success
-#### Example
+##### Example
 ```json
 {
   "unit_settings" : {
@@ -435,22 +439,22 @@ Only active units are included in the response. Any departed units are not inclu
 	Status: 403 Forbidden
 	Status: TODO ... complete
 
-## Update Relation Settings
+### Update Relation Settings
     [PUT] {relation_settings_url}
 
-### Parameters
+#### Parameters
 
 Name | Type | Description
 -----|------|--------------
 None| |
 
-### Headers
+#### Headers
 
 Name | Type | Description
 -----|------|--------------
 `Authorization`|`string` | OAuth2 token.
 
-### Input (request JSON body)
+#### Input (request JSON body)
 
 juju.relationsettings
 ```json
@@ -463,7 +467,7 @@ juju.relationsettings
 }
 ```
 
-### Response
+#### Response
 
     Status: 200 Success
 	Status: 401 Unauthorized
