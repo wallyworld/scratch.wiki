@@ -1,4 +1,276 @@
-# Resources
+# Charm Store Resources
+
+## Services
+
+	/services
+	/services/:service
+	/services/u/:user/:service
+
+## Service ACL
+
+	/services/:service/perm/:perm
+
+# Services API
+
+### Media Types
+
+Value | Description 
+-----|------------
+application/vnd+juju.serviceoffer+json; version=1 | Metadata used to describe a service offer.
+application/vnd+juju.serviceofferacl+json; version=1 | The ACLs for a service offer.
+
+#### Definitions
+
+juju.serviceoffer; version 1
+```json
+{
+    "user": string
+    "name": string
+    "description": string
+    "display_name": string
+    "api_endpoints": [ip_address(string), ...]
+    "grant-read": [user(string), ...] 
+    "charm": string
+    "endpoints": [
+        {
+            "name": string
+            "interface": string
+            "role": string
+            "optional": bool
+            "limit": int
+        },...
+    ]
+}
+```
+juju.serviceofferacls; version 1
+```json
+{
+    "read": [string, ...]
+    "write": [string, ...]
+}
+```
+
+
+### Links
+
+Name | Description 
+-----|------------
+acls | The ACL resource for a given service offer.
+
+## Publish Service Offer
+    [POST] /services
+
+This API is used to publish a service offer to the charm store.
+
+### Parameters
+
+Name | Type | Description
+-----|------|--------------
+None||
+
+### Headers
+
+Name | Type | Description
+-----|------|--------------
+`Authorization`|`string` | OAuth2 token.
+
+### Input (request JSON body)
+
+Name | Type | Description
+-----|------|--------------
+` `|`juju.serviceoffer` | The service offer metadata.
+
+#### Example
+```json
+{
+    "user": "ibm"
+    "name": "hosted-db2
+    "description": "An enterprise database"
+    "display_name": "db2"
+    "api_endpoints": ["192.1.2.3"]
+    "grant-read": ["public"] 
+    "charm": "db2"
+    "endpoints": [
+        {
+            "name": "database"
+            "interface": "db2"
+            "role": "provides"
+            "optional": false
+            "limit": 0
+        }
+    ]
+}
+```
+
+### Response
+
+    Status: 201 Created
+	Location: {service_offer_url}
+	Link: {service_acls_url}; rel="acls"
+
+## Update Service Offer
+    [PUT] /services/:service
+    [PUT] /services/u/:user/:service    
+
+This API is used to update a service offer in the charm store.
+For simplicity, we will replace the offering in its entirety.
+
+### Parameters
+
+Name | Type | Description
+-----|------|--------------
+service|string|The name of the service to replace.
+user|string|The user who owns the service to replace.
+
+### Headers
+
+Name | Type | Description
+-----|------|--------------
+`Authorization`|`string` | OAuth2 token.
+
+### Input (request JSON body)
+
+Name | Type | Description
+-----|------|--------------
+` `|`juju.serviceoffer` | The service offer metadata.
+
+#### Example
+```json
+{
+    "user": "ibm"
+    "name": "hosted-db2
+    "description": "An enterprise database"
+    "display_name": "db2"
+    "api_endpoints": ["192.1.2.3"]
+    "grant-read": ["public"] 
+    "charm": "db2"
+    "endpoints": [
+        {
+            "name": "database"
+            "interface": "db2"
+            "role": "provides"
+            "optional": false
+            "limit": 0
+        }
+    ]
+}
+```
+
+### Response
+
+    Status: 200 OK
+	Link: {service_acls_url}; rel="acls"
+
+## Query Service Offers
+Query a particular service:
+
+    [GET] /services/:service
+    [GET] /services/u/:user/:service    
+
+Query services based on criteria:
+
+    [GET] /services
+    [GET] /services?:param={value}&...
+
+This API is used to find the service offer metadata for selected service(s).
+
+### Parameters
+
+Name | Type | Description
+-----|------|--------------
+service|string|The name of the service.
+user|string|The user who owns the service.
+display_name|string|The display name of a service.
+endpoint_name|string|The name of an endpoint.
+endpoint_interface|string|The interface of an endpoint.
+
+### Headers
+
+Name | Type | Description
+-----|------|--------------
+`Authorization`|`string` | OAuth2 token.
+`Accepts`|string| Supports: application/vnd+juju.serviceoffer+json
+
+### Input (request JSON body)
+
+Name | Type | Description
+-----|------|--------------
+||
+
+### Response
+
+    Status: 200 OK
+
+Example
+```json
+{
+    "links": {
+	  "self": "https://192.1.2.3/services/hosted-db2"
+	  "acls": "https://192.1.2.3/services/hosted-db2/perms/123"	
+	}
+    "user": "ibm"
+    "name": "hosted-db2
+    "description": "An enterprise database"
+    "display_name": "db2"
+    "api_endpoints": ["192.1.2.3"]
+    "grant-read": ["public"] 
+    "charm": "db2"
+    "endpoints": [
+        {
+            "name": "database"
+            "interface": "db2"
+            "role": "provides"
+            "optional": false
+            "limit": 0
+        }
+    ]
+}
+```
+
+
+## Set Service Offer ACL
+
+    [PUT] /services/:service/perm/:perm
+    [PUT] /services/u/:user/:service/perm/:perm    
+
+This API is used to update the ACLs for a service.
+For simplicity, we will replace the acl value in its entirety.
+
+> The actual URL should come from querying the service metadata for the service we want to update.
+
+### Parameters
+
+Name | Type | Description
+-----|------|--------------
+service|string|The name of the service to replace.
+user|string|The user who owns the service to replace.
+
+### Headers
+
+Name | Type | Description
+-----|------|--------------
+`Authorization`|`string` | OAuth2 token.
+
+### Input (request JSON body)
+
+Name | Type | Description
+-----|------|--------------
+` `|`juju.serviceofferacl` | The service offer acl values.
+
+#### Example
+```json
+{
+    "read": ["public", "ibm"]
+    "write": ["ibm"]
+}
+```
+
+### Response
+
+    Status: 200 OK
+
+
+# Juju Resources
 
 ## Services
 
@@ -8,7 +280,7 @@
 ## Relations
 
 	/services/:service/relations
-	/services/:service/:relation
+	/services/:service/relation/:relation
 
 
 # Services API
@@ -18,17 +290,26 @@
 Value | Description 
 -----|------------
 application/vnd+juju.relationsettings+json; version=1 | Settings for all units on one side of a relation.
+application/vnd+juju.endpointrequest+json; version=1 | Endpoint metadata describing the consumer endpoints and desired matching vendor endpoint names.
 
-#### Definitions
 
-juju.relationsettings
+#### Type Definitions
+
+juju.relationsettings version=1
 ```json
 {
   "unit_settings" : {
-    "{unit-tag}": {
-	  "{key}": "{value}"
+    unit-tag(string): {
+	  key(string): object
     } 
   }
+}
+```
+juju.endpointrequest version=1
+```json
+{
+  "consumer_endpoints" : [endpoint, ...]
+  "vendor_endpoints" : [string, ...]  
 }
 ```
 
@@ -54,7 +335,7 @@ Name | Type | Description
 Name | Type | Description
 -----|------|--------------
 `Authorization`|`string` | OAuth2 token.
-`Accept`|`string`| Response content type.
+`Accept`|`string`| .
 
 ### Input (request JSON body)
 
@@ -126,7 +407,7 @@ None| |
 Name | Type | Description
 -----|------|--------------
 `Authorization`|`string` | OAuth2 token.
-`Accept`|`string`| Response content type.
+`Accept`|`string`| Supports: application/vnd+juju.relationsettings+json
 
 ### Input (request JSON body)
 
